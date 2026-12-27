@@ -1,0 +1,663 @@
+openapi: 3.1.0
+info:
+  title: osticket-ai-bridge, test only
+  version: 1.0.0
+  summary: Never part of a release
+  description: See api-contract.md, section 9.
+  license:
+    name: GPL-2.0-only
+    identifier: GPL-2.0-only
+servers:
+  - url: http://127.0.0.1:{port}/api/ai-bridge/v1
+    variables:
+      port:
+        default: '18185'
+tags:
+  - name: test
+paths:
+  /__test__/health:
+    get:
+      operationId: testHealth
+      summary: Test mode is on
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestHealth'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /__test__/seed:
+    post:
+      operationId: seed
+      summary: Create tickets, articles and canned responses with past dates
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunObjects'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeedRequest'
+  /__test__/tickets/{id}/customer-message:
+    post:
+      operationId: customerMessage
+      summary: Imitate an answer of the customer
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResult'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerMessage'
+  /__test__/tickets/{id}/staff-action:
+    post:
+      operationId: staffAction
+      summary: Act as another staff member
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResult'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffAction'
+  /__test__/entries/{id}/stored:
+    get:
+      operationId: storedEntry
+      summary: An entry exactly as stored and as shown
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoredEntry'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+  /__test__/runs/{run_id}:
+    get:
+      operationId: listRun
+      summary: Everything a run created
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunObjects'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]{8,32}$
+    delete:
+      operationId: cleanRun
+      summary: Delete exactly the objects of a run
+      tags: [test]
+      security:
+        - testKey: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CleanupResult'
+        '400':
+          description: Request cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Test mode is off, or not an object of the run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Wrong value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]{8,32}$
+components:
+  securitySchemes:
+    testKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Test key from OSTICKET_TEST_KEY
+  schemas:
+    Id:
+      type: integer
+      minimum: 1
+    Time:
+      type: string
+      format: date-time
+      pattern: ^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$
+    Error:
+      type: object
+      required: [ok, error_code, message, reasons, request_id]
+      properties:
+        ok:
+          const: false
+        error_code:
+          type: string
+          enum: [NOT_FOUND, INVALID_REQUEST, VALIDATION_ERROR, INTERNAL_ERROR]
+        message:
+          type: string
+        reasons:
+          type: array
+          items:
+            type: string
+        request_id:
+          type: string
+    TestHealth:
+      type: object
+      required: [ok, test_mode]
+      properties:
+        ok:
+          const: true
+        test_mode:
+          const: true
+    SeedFile:
+      type: object
+      required: [filename, mime, content_base64]
+      properties:
+        filename:
+          type: string
+        mime:
+          type: string
+        content_base64:
+          type: string
+      additionalProperties: false
+    SeedTicket:
+      type: object
+      required: [key, subject, customer, created_at, entries]
+      properties:
+        key:
+          type: string
+        subject:
+          type: string
+          description: Empty or `0` only with the source `email`; osTicket then stores `[No Subject]`. Refused if nothing is left without tags and emoji.
+        customer:
+          type: object
+          required: [email, name]
+          properties:
+            email:
+              type: string
+              pattern: ^[a-z0-9._-]+@[a-z0-9]{8,32}\.example\.test$
+            name:
+              type: string
+            organization:
+              type: string
+          additionalProperties: false
+        created_at:
+          $ref: '#/components/schemas/Time'
+        department_id:
+          $ref: '#/components/schemas/Id'
+        topic_id:
+          $ref: '#/components/schemas/Id'
+        priority_id:
+          $ref: '#/components/schemas/Id'
+        status_id:
+          $ref: '#/components/schemas/Id'
+        staff_id:
+          $ref: '#/components/schemas/Id'
+        team_id:
+          $ref: '#/components/schemas/Id'
+        due_at:
+          $ref: '#/components/schemas/Time'
+        source:
+          type: string
+          enum: [email, web, phone, api, other]
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+        field_files:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/SeedFile'
+        entries:
+          type: array
+          items:
+            type: object
+            required: [kind, body, created_at]
+            properties:
+              kind:
+                type: string
+                enum: [client, staff, internal_note]
+              body:
+                type: string
+              format:
+                type: string
+                enum: [text, html]
+              created_at:
+                $ref: '#/components/schemas/Time'
+              files:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeedFile'
+            additionalProperties: false
+          minItems: 1
+        events:
+          type: array
+          items:
+            type: object
+            required: [name, occurred_at]
+            properties:
+              name:
+                type: string
+                enum: [closed, reopened, assigned, released, transferred, overdue, edited]
+              occurred_at:
+                $ref: '#/components/schemas/Time'
+            additionalProperties: false
+      additionalProperties: false
+    SeedRequest:
+      type: object
+      required: [run_id]
+      properties:
+        run_id:
+          type: string
+          pattern: ^[a-z0-9]{8,32}$
+        tickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeedTicket'
+          maxItems: 100
+        knowledge:
+          type: array
+          items:
+            type: object
+            required: [key, question, answer, visibility, updated_at]
+            properties:
+              key:
+                type: string
+              question:
+                type: string
+              answer:
+                type: string
+              visibility:
+                type: string
+                enum: [public, internal]
+              updated_at:
+                $ref: '#/components/schemas/Time'
+            additionalProperties: false
+        templates:
+          type: array
+          items:
+            type: object
+            required: [key, title, body, updated_at]
+            properties:
+              key:
+                type: string
+              title:
+                type: string
+              body:
+                type: string
+              updated_at:
+                $ref: '#/components/schemas/Time'
+            additionalProperties: false
+      additionalProperties: false
+    RunObjects:
+      type: object
+      required: [ok, run_id, objects]
+      properties:
+        ok:
+          const: true
+        run_id:
+          type: string
+          pattern: ^[a-z0-9]{8,32}$
+        objects:
+          type: array
+          items:
+            type: object
+            required: [type, id, key]
+            properties:
+              type:
+                type: string
+                enum:
+                  - ticket
+                  - entry
+                  - event
+                  - user
+                  - organization
+                  - attachment
+                  - file
+                  - category
+                  - faq
+                  - canned
+              id:
+                $ref: '#/components/schemas/Id'
+              key:
+                type: [string, 'null']
+    CustomerMessage:
+      type: object
+      required: [run_id, from, text]
+      properties:
+        run_id:
+          type: string
+          pattern: ^[a-z0-9]{8,32}$
+        from:
+          type: string
+          pattern: ^[a-z0-9._-]+@[a-z0-9]{8,32}\.example\.test$
+        text:
+          type: string
+        format:
+          type: string
+          enum: [text, html]
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeedFile'
+        auto_reply:
+          type: boolean
+          description: Contract 1.1. Stored with the mail header of an automatic answer.
+        auto_kind:
+          description: Contract 1.2. Stored with the mail header of this kind.
+          type: string
+          enum: [auto_reply, bulk, bounce, other]
+      additionalProperties: false
+    StaffAction:
+      type: object
+      required: [run_id, action, staff_id]
+      properties:
+        run_id:
+          type: string
+          pattern: ^[a-z0-9]{8,32}$
+        action:
+          type: string
+          enum:
+            - lock
+            - unlock
+            - assign
+            - close
+            - reopen
+            - reply
+            - edit_entry
+            - merge_into
+            - link
+            - add_collaborator
+            - canned_reply
+            - delete
+        staff_id:
+          $ref: '#/components/schemas/Id'
+        text:
+          type: string
+        entry_id:
+          $ref: '#/components/schemas/Id'
+        other_ticket_id:
+          $ref: '#/components/schemas/Id'
+        merge_type:
+          type: string
+          enum: [combine, separate]
+        email:
+          type: string
+          pattern: ^[a-z0-9._-]+@[a-z0-9]{8,32}\.example\.test$
+        template_id:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+    ActionResult:
+      type: object
+      required: [ok, ticket_id, entry_id]
+      properties:
+        ok:
+          const: true
+        ticket_id:
+          $ref: '#/components/schemas/Id'
+        entry_id:
+          oneOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    StoredEntry:
+      type: object
+      required: [ok, entry_id, value, format, shown_as, shown_value]
+      properties:
+        ok:
+          const: true
+        entry_id:
+          $ref: '#/components/schemas/Id'
+        value:
+          type: string
+        format:
+          type: string
+        shown_as:
+          type: string
+          enum: [text, html]
+        shown_value:
+          type: string
+    CleanupResult:
+      type: object
+      required: [ok, run_id, removed, left]
+      properties:
+        ok:
+          const: true
+        run_id:
+          type: string
+          pattern: ^[a-z0-9]{8,32}$
+        removed:
+          type: integer
+          minimum: 0
+        left:
+          type: array
+          items:
+            type: object
+            required: [type, id]
+            properties:
+              type:
+                type: string
+              id:
+                $ref: '#/components/schemas/Id'

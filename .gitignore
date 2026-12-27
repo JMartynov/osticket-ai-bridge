@@ -1,0 +1,9 @@
+.env
+.env.*
+dist/
+vendor/
+*.tar.gz
+*.zip
+.idea/
+.vscode/
+.DS_Store

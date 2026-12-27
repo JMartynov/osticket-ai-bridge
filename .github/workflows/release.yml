@@ -1,0 +1,29 @@
+name: release
+
+# Builds the plugin archive of a version tag and puts it into a DRAFT release. A person publishes it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to create the draft release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/check_php_safety.sh
+      - run: bash tests/release_test.sh
+      - name: Does the tag name the version? Then build
+        run: |
+          archive="$(bash scripts/build_release.sh)"
+          [ "$(basename "$archive")" = "ai-bridge-${GITHUB_REF_NAME#v}.tar.gz" ] || { echo "::error::tag $GITHUB_REF_NAME, archive $archive"; exit 1; }
+      - run: gh release create "$GITHUB_REF_NAME" dist/ai-bridge-* --draft --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+        env:
+          GH_TOKEN: ${{ github.token }}
