@@ -1,6 +1,6 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-only
-// osticket-ai-bridge — measures what osTicket does with the text of internal notes (T-07).
+// osticket-ai-bridge — measures what osTicket does with the text of internal notes.
 //
 // Test stands only. It creates one made-up ticket and prints JSON. Not part of a release.
 // Usage: tests/stand/run_note_probe.sh <version>

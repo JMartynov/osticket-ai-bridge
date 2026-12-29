@@ -1,6 +1,6 @@
 # osticket-ai-bridge: HTTP/JSON contract, version 1
 
-_Status: **settled for the code** (T-08, T-09) after the independent review of 2026-12-23; owner decisions still open are
+_Status: **settled for the code** after the independent review of 2026-12-23; owner decisions still open are
 marked. The machine-readable form is
 [openapi.yaml](openapi.yaml); the test-only part is [openapi-test.yaml](openapi-test.yaml). A test keeps the documents
 in step. Why each endpoint exists: adapter-osticket, `docs/osticket-workflows.md`; experiments named E-… are listed there. The plugin in this repository (1.2.0) answers contract **1.2**; no version has been
@@ -928,7 +928,7 @@ approval screen may show them, **to the approving engineer only**. They are fill
 `set`; with key R the object is empty. They are personal data: neither the bridge nor the client may put them into logs,
 error texts, notes or anything meant for the model. Assigning stays off after installation (`apply_staff`).
 The connector must not enable `assigned_staff_ref` before its approval screen shows this name; the core has no such screen
-yet (support-agent-core #102).
+yet.
 
 A dry run lists in `refused` what would be refused now: `required_field_missing`, `open_tasks`, `topic_missing`,
 `locked`, `ticket_archived`, `ticket_merged`, `ticket_closed` (a closed ticket cannot be assigned), `status_not_allowed`,
