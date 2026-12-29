@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fails when production PHP of the plugin contains forbidden SQL or functions (T-02, FR-02-05,
-# TC-02-09, T-08). Scans every file except dev-only/, which never ships (see build_release.sh).
+# Fails when production PHP of the plugin contains forbidden SQL or functions.
+# Scans every file except dev-only/, which never ships (see build_release.sh).
 set -euo pipefail
 TARGET="${1:-$(cd "$(dirname "$0")/.." && pwd)/include/plugins/ai-bridge}"
 fail=0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the release archive of the osTicket plugin (T-02, EC-02-03).
+# Builds the release archive of the osTicket plugin.
 # dev-only/ and dot-files are always excluded; the GPL-2.0 LICENSE and README ship inside the archive.
 # Writes <archive>.sha256, prints the checksum line to stderr and the archive path to stdout.
 set -euo pipefail

@@ -6,7 +6,7 @@ ACL matrix and ticket versions, plus safe writes: **internal notes**, and, switc
 replies and field changes that a person approved. It does not modify osTicket core and has **no delete methods**.
 osTicket 1.16.6 and 1.18.1 are no longer maintained and have known vulnerabilities; an update is recommended.
 
-> **Status:** version 1.2.0 (tickets T-08, OT-04 and adapter-osticket#38), tested on local stands of all four osTicket versions with made-up data only.
+> **Status:** version 1.2.0, tested on local stands of all four osTicket versions with made-up data only.
 > It has not been used with a real helpdesk yet.
 > Its only client is the [adapter-osticket](https://github.com/JMartynov/adapter-osticket) plugin (ADR-012), which also ships an emulator of this API.
 >
@@ -88,7 +88,7 @@ Release archives are built by `scripts/build_release.sh`, which always excludes 
 | [docs/api-contract.md](docs/api-contract.md) | The HTTP/JSON contract, version 1: keys, text rules, all endpoints with examples, errors, test-only endpoints |
 | [docs/openapi.yaml](docs/openapi.yaml), [docs/openapi-test.yaml](docs/openapi-test.yaml) | The same as OpenAPI 3.1; `tests/unit/test_bridge_contract.py` in adapter-osticket keeps them in step |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | Changes, how to contribute, how to report a vulnerability |
-| [docs/correlation-id-note.md](docs/correlation-id-note.md) | T-07: measured result, how notes and the correlation id survive osTicket's text cleaning in four versions |
+| [docs/correlation-id-note.md](docs/correlation-id-note.md) | Measured result: how notes and the correlation id survive osTicket's text cleaning in four versions |
 
 ## Names and disclaimer
 

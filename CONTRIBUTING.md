@@ -19,4 +19,4 @@ bash tests/release_test.sh
 bash scripts/check_php_safety.sh
 ```
 
-`php -l` runs in CI on PHP 8.2, 8.3 and 8.4 (EC-02-04: PHP is not required on the development host).
+`php -l` runs in CI on PHP 8.2, 8.3 and 8.4 (PHP is not required on the development host).

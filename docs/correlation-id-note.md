@@ -1,6 +1,6 @@
 # What osTicket does with the text of an internal note
 
-_Result of T-07 (TC-07-08), measured on 2026-12-23 on the Docker stands of
+_Measured on 2026-12-23 on the Docker stands of
 [adapter-osticket](https://github.com/JMartynov/adapter-osticket/tree/main/docker) with osTicket 1.18.5, 1.17.9, 1.18.1 and
 1.16.6, unmodified, on MariaDB. Script: [note_probe.php](../tests/stand/note_probe.php). Notes were written with
 `Ticket::postNote()`. The places for the id were tested with and without a signed-in agent, with the same result. 1.17.9 behaves exactly like 1.18.5, and
