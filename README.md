@@ -6,7 +6,7 @@ ACL matrix and ticket versions, plus safe writes: **internal notes**, and, switc
 replies and field changes that a person approved. It does not modify osTicket core and has **no delete methods**.
 osTicket 1.16.6 and 1.18.1 are no longer maintained and have known vulnerabilities; an update is recommended.
 
-> **Status:** version 1.2.0, tested on local stands of all four osTicket versions with made-up data only.
+> **Status:** version 1.3.0, tested on local stands of all four osTicket versions with made-up data only.
 > It has not been used with a real helpdesk yet.
 > Its only client is the [adapter-osticket](https://github.com/JMartynov/adapter-osticket) plugin (ADR-012), which also ships an emulator of this API.
 >

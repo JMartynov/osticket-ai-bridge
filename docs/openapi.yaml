@@ -1173,8 +1173,8 @@ components:
             type: string
       examples:
         - ok: true
-          contract: '1.2'
-          bridge_version: 1.2.0
+          contract: '1.3'
+          bridge_version: 1.3.0
           osticket_version: 1.18.5
           php_version: 8.4.2
           server_time: '2026-12-23T09:15:02Z'
@@ -1362,6 +1362,9 @@ components:
               type: string
             subject:
               type: string
+            subject_truncated:
+              description: Contract 1.3. The end of the subject is missing. Missing with an older plugin.
+              type: boolean
             state:
               type: string
               enum: [open, closed, archived]
@@ -1432,6 +1435,11 @@ components:
               type: object
               additionalProperties:
                 type: string
+            custom_fields_truncated:
+              description: Contract 1.3. Names of the fields whose end is missing. Missing with an older plugin.
+              type: array
+              items:
+                type: string
             fields_omitted:
               description: Contract 1.2. Filled form fields that are not sent. Missing with an older plugin.
               type: integer
@@ -1456,6 +1464,11 @@ components:
               type: object
               additionalProperties:
                 type: string
+            facts_truncated:
+              description: Contract 1.3. Names of the fields whose end is missing. Missing with an older plugin.
+              type: array
+              items:
+                type: string
         entries:
           type: array
           items:
@@ -1469,6 +1482,7 @@ components:
             ticket_id: 104
             number: '482913'
             subject: Cannot connect after the update
+            subject_truncated: false
             state: open
             status_id: 1
             priority_id: 2
@@ -1493,6 +1507,7 @@ components:
             related_omitted: 0
             custom_fields:
               product_version: '2026.1'
+            custom_fields_truncated: []
             fields_omitted: 1
             form_attachments:
               - attachment_id: 78
@@ -1506,6 +1521,7 @@ components:
             is_vip: false
             facts:
               region: EU
+            facts_truncated: []
           entries:
             - entry_id: 4811
               kind: client
@@ -1685,6 +1701,9 @@ components:
                 type: string
               subject:
                 type: string
+              subject_truncated:
+                description: Contract 1.3. The end of the subject is missing. Missing with an older plugin.
+                type: boolean
               state:
                 type: string
                 enum: [open, closed, archived]
@@ -1705,6 +1724,7 @@ components:
             - ticket_id: 61
               number: '401277'
               subject: Licence not accepted
+              subject_truncated: false
               state: closed
               status_id: 3
               same_customer: true
@@ -1793,6 +1813,9 @@ components:
                 type: string
               subject:
                 type: string
+              subject_truncated:
+                description: Contract 1.3. The end of the subject is missing. Missing with an older plugin.
+                type: boolean
               excerpt:
                 type: string
                 maxLength: 2000
@@ -1851,6 +1874,7 @@ components:
             - ticket_id: 104
               number: '482913'
               subject: Cannot connect after the update
+              subject_truncated: false
               excerpt: The connection fails since the update.
               state: open
               status_id: 1
@@ -1943,6 +1967,9 @@ components:
                 type: string
               answer:
                 type: string
+              answer_truncated:
+                description: Contract 1.3. The end of the answer is missing. Missing with an older plugin.
+                type: boolean
               visibility:
                 type: string
                 enum: [public, internal]
@@ -1963,6 +1990,7 @@ components:
               category_id: 3
               question: How do I reset the password?
               answer: Open the profile page.
+              answer_truncated: false
               visibility: public
               language: en_US
               topic_ids: [2]
@@ -1986,6 +2014,9 @@ components:
                 type: string
               body:
                 type: string
+              body_truncated:
+                description: Contract 1.3. The end of the response is missing. Missing with an older plugin.
+                type: boolean
               department_id:
                 oneOf:
                   - $ref: '#/components/schemas/Id'
@@ -2004,6 +2035,7 @@ components:
               body: 'Hello %{recipient.name.first},
 
                 please send us the log file.'
+              body_truncated: false
               department_id: null
               language: en_US
               updated_at: '2026-11-20T12:00:00Z'

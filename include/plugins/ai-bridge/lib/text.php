@@ -9,6 +9,12 @@ final class Text
     /** Bytes after escaping. Above 65,535 osTicket moves the text to a file (E-04). */
     public const MAX_BYTES = 60000;
     public const MAX_OUT = 100000;
+    /**
+     * osTicket keeps articles, canned responses and form answers in columns of the type TEXT, and switches off the
+     * database's strict mode. A longer text loses its end there without an error.
+     */
+    private const COLUMN_BYTES = 65535;
+    private const LONGEST_CHARACTER = 4;
 
     /** What osTicket 1.16.6 to 1.18.5 removes (E-03), and everything its 3-byte tables cannot hold. */
     private const LOST = array(
@@ -185,6 +191,19 @@ final class Text
         return mb_strlen($text, 'UTF-8') > self::MAX_OUT
             ? array(mb_substr($text, 0, self::MAX_OUT, 'UTF-8'), true)
             : array($text, false);
+    }
+
+    /**
+     * A full column has most likely lost the end of its text. A text that just fits is marked, too: nobody can tell them apart.
+     *
+     * @param string $stored the value of the column, $text what the answer makes of it
+     * @return array{0: string, 1: bool} the text for an answer and whether its end is missing
+     */
+    public static function fromColumn(string $stored, string $text): array
+    {
+        list($text, $isCut) = self::cut($text);
+        $free = self::COLUMN_BYTES - strlen($stored);
+        return array($text, $isCut || ($free >= 0 && $free < self::LONGEST_CHARACTER));
     }
 
     /** For comparing texts: osTicket changes white space on its own (E-02). */

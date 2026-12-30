@@ -24,11 +24,10 @@ final class Catalog
             $topics[(int) $row['faq_id']][] = (int) $row['topic_id'];
         }
         $language = self::language();
-        return self::page($rows, $limit, 'answer', static fn ($row) => array(
+        return self::page($rows, $limit, 'answer', static fn ($row) => self::long('answer', (string) $row['answer']) + array(
             'faq_id' => (int) $row['faq_id'],
             'category_id' => (int) $row['category_id'],
             'question' => Text::decode((string) $row['question']),
-            'answer' => Text::cut(Text::fromHtml((string) $row['answer']))[0],
             'visibility' => $row['ispublished'] && $row['ispublic'] ? 'public' : 'internal',
             'language' => $language,
             'topic_ids' => $topics[(int) $row['faq_id']] ?? array(),
@@ -42,10 +41,9 @@ final class Catalog
         $rows = Db::rows('SELECT canned_id, dept_id, title, response, lang, UNIX_TIMESTAMP(updated) AS updated FROM '
             . CANNED_TABLE . ' WHERE canned_id > ? AND isenabled = 1 AND dept_id IN ? ORDER BY canned_id LIMIT ?',
             array($after, array(0, ...$depts), $limit + 1));
-        return self::page($rows, $limit, 'body', static fn ($row) => array(
+        return self::page($rows, $limit, 'body', static fn ($row) => self::long('body', (string) $row['response']) + array(
             'template_id' => (int) $row['canned_id'],
             'title' => Text::decode((string) $row['title']),
-            'body' => Text::cut(Text::fromHtml((string) $row['response']))[0],
             'department_id' => Tickets::idOrNull($row['dept_id']),
             'language' => (string) $row['lang'],
             'updated_at' => Time::text((int) $row['updated']),
@@ -101,6 +99,13 @@ final class Catalog
             }
             return $one;
         }, Db::rows($select, $values));
+    }
+
+    /** @return array<string, string|bool> the text, and whether its end is missing */
+    private static function long(string $name, string $stored): array
+    {
+        list($text, $isCut) = Text::fromColumn($stored, Text::fromHtml($stored));
+        return array($name => $text, "{$name}_truncated" => $isCut);
     }
 
     /** At most $limit items and about 1 MB; at least one item, so that the client always advances. */

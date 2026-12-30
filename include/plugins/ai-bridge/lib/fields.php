@@ -33,17 +33,25 @@ final class Fields
         return $found;
     }
 
-    /** @return array<string, string> readable values; a field without an answer is left out */
+    /** @return array<string, array{0: string, 1: bool}> readable values, and whether the end of each is missing; a
+     * field without an answer is left out */
     public static function readable(string $type, ?int $objectId, array $names): array
     {
         $values = array();
         foreach (self::answers($type, $objectId ? array($objectId) : array(), $names)[$objectId] ?? array() as $name => $row) {
-            $text = self::text($row['value']);
-            if ($text !== '') {
-                $values[$name] = Text::cut($text)[0];
+            $found = Text::fromColumn((string) $row['value'], self::text($row['value']));
+            if ($found[0] !== '' || $found[1]) {
+                $values[$name] = $found;
             }
         }
         return $values;
+    }
+
+    /** @return array{0: object, 1: string[]} the values by name, and the names of those whose end is missing */
+    public static function split(array $values): array
+    {
+        return array((object) array_map(static fn ($value) => $value[0], $values),
+            array_map('strval', array_keys(array_filter($values, static fn ($value) => $value[1]))));
     }
 
     /**
