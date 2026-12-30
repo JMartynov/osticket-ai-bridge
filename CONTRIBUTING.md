@@ -28,11 +28,11 @@ bash scripts/check_php_safety.sh
 php tests/unit/run.php        # needs PHP on your computer
 ```
 
-CI runs the unit tests and `php -l` on PHP 8.1, 8.2, 8.3 and 8.4. Without PHP on your computer you can run them in Docker:
+CI runs the unit tests and `php -l` on PHP 8.1, 8.2, 8.3 and 8.4. Without PHP on your computer
+`bash tests/unit_test.sh` runs the unit tests in Docker.
 
-```bash
-docker run --rm -v "$PWD:/bridge:ro" -w /bridge php:8.2-cli php tests/unit/run.php
-```
+All of these in one command, with [support-agent-core](https://github.com/JMartynov/support-agent-core) next to this folder and
+its environment active: `python -m saf_testkit.check`.
 
 The tests on a real osTicket are in
 [adapter-osticket](https://github.com/JMartynov/adapter-osticket): `python docker/stand.py bridge <version>`.
@@ -55,6 +55,8 @@ pre-commit install
 
 GitHub proposes newer versions of the pinned actions once a month. Such a proposal is only a hint: the maintainer reads what
 changed, makes the change in an own commit and closes the proposal.
+
+How to release: [maintaining.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/maintaining.md).
 
 **Look for newer versions by hand before each release**, because nothing reports them: the gitleaks image in the workflow, the
 hooks in `.pre-commit-config.yaml` and the PHP versions that osTicket supports.

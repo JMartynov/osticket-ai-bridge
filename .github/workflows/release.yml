@@ -39,7 +39,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0  # the results of the slow tests name a commit
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: .core
+          persist-credentials: false
+      - name: Did the slow tests pass with this code?
+        run: python3 .core/scripts/release_evidence.py --root .
+      - run: rm -rf .core  # it must not get into the archive
       - run: bash scripts/check_php_safety.sh
       - run: bash tests/release_test.sh
       - run: bash tests/workflow_test.sh
