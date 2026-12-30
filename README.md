@@ -60,7 +60,10 @@ the "next" field. **Update:** replace the folder. **Removal:** delete the plugin
 The plugin has no tables of its own; notes and replies it wrote stay in the tickets.
 
 Release archives are built by `scripts/build_release.sh`, which always excludes `dev-only/`, `.github/`, tests and
-`.git/`, ships `LICENSE` and `README.md` inside the archive, and writes a `.sha256` checksum file.
+`.git/`, ships `LICENSE` and `README.md` inside the archive, and writes a `.sha256` checksum file. For a version tag,
+`.github/workflows/release.yml` first runs the syntax check and the unit tests with every supported PHP version, then builds
+the archive, and only then makes a draft release. The job that makes the draft is the only one that may write, and it runs
+nothing of this repository: a changed script or a changed action of the build cannot publish anything by itself.
 
 ## Security rules
 

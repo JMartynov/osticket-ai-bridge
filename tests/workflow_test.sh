@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Every CI job has a time limit, no checkout keeps the access token, and the job "all-checks"
-# waits for every other job of its file.
+# waits for every other job of its file. A release is published only after every check, by a job that
+# runs nothing of this repository.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
@@ -36,6 +37,35 @@ left_out() {
   ' "$1"
 }
 
+# Prints what is wrong with a release: the one job that may write must wait for every other job, and
+# get only files that were built before. Each other job may only read.
+unsafe_release() {
+  awk '
+    function end_job() { if (job != "" && writes) { writers++; writer = job; if (code) print job ": may write and uses the repository or an unknown command"; needed = list } writes = code = 0; list = "" }
+    { sub(/\r$/, "") }
+    /^[^ #]/ { end_job(); job = ""; in_jobs = ($0 ~ /^jobs:/); in_rights = ($0 ~ /^permissions:/) }
+    in_rights && /write/ { print "every job may write" }
+    in_jobs && /^  [A-Za-z0-9_-]+:/ { end_job(); job = $1; sub(/:$/, "", job); jobs[job] = 1 }
+    /^    needs:/ { list = $0; gsub(/^    needs:|[\[\],]/, " ", list) }
+    /^    permissions: *write-all/ || /^      [a-z-]+: write/ { writes = 1 }
+    /^      - uses: / && !/actions\/download-artifact@/ { code = 1 }
+    /^        uses: / && !/actions\/download-artifact@/ { code = 1 }
+    /^(      - |        )run:/ && (!/run: gh release create / || /[;&|`]|\$\(/) { code = 1 }
+    /php -l$/ { syntax = 1 }
+    /php tests\/unit\/run\.php/ { unit = 1 }
+    END {
+      end_job()
+      if (writers != 1) print "jobs that may write: " writers + 0
+      n = split(needed, names, " "); for (i = 1; i <= n; i++) waits[names[i]] = 1
+      for (j in jobs) if (j != writer && !(j in waits)) print "does not wait for " j
+      if (!syntax) print "no syntax check"
+      if (!unit) print "no unit tests"
+    }
+  ' "$1"
+}
+
+php_versions() { sed -n 's/^ *php: *\(\[.*\]\).*/\1/p' "$1"; }
+
 expect() { # what the test shows, expected text, file
   [ "$(problems "$3")" = "$2" ] || { echo "workflows FAIL: $1: $(problems "$3")"; exit 1; }
 }
@@ -55,4 +85,22 @@ sed '/^    if: always()/d' "$ci" > "$TMP/always.yml"
 left_out "$TMP/always.yml" | grep -q "no always" || { echo "workflows FAIL: a missing always() is not found"; exit 1; }
 sed 's/== "success"/!= "failure"/' "$ci" > "$TMP/strict.yml"
 left_out "$TMP/strict.yml" | grep -q "ask for success" || { echo "workflows FAIL: a loose result is not found"; exit 1; }
+
+release="$ROOT/.github/workflows/release.yml"
+[ -z "$(unsafe_release "$release")" ] || { echo "workflows FAIL: release: $(unsafe_release "$release")"; exit 1; }
+[ -n "$(php_versions "$release")" ] && [ "$(php_versions "$release")" = "$(php_versions "$ci")" ] \
+  || { echo "workflows FAIL: the release is not checked with the PHP versions of php-ci"; exit 1; }
+spoiled() { # expected finding, sed command that takes a protection out
+  sed "$2" "$release" > "$TMP/release.yml"
+  cmp -s "$release" "$TMP/release.yml" && { echo "workflows FAIL: nothing was changed by: $2"; exit 1; }
+  unsafe_release "$TMP/release.yml" | grep -q "$1" || { echo "workflows FAIL: not found: $1"; exit 1; }
+}
+spoiled "no syntax check" '/php -l$/d'
+spoiled "no unit tests" '/php tests\/unit\/run\.php/d'
+spoiled "does not wait for check" 's/needs: \[check, build\]/needs: [build]/'
+spoiled "may write and uses" 's/- run: gh release create/- run: bash scripts\/build_release.sh; gh release create/'
+spoiled "may write and uses" 's/\(- run: gh release create .*\)/\1 \&\& php tests.php/'
+spoiled "may write and uses" 's/uses: actions\/download-artifact@/uses: actions\/checkout@/'
+spoiled "every job may write" '0,/contents: read/s//contents: write/'
+spoiled "jobs that may write: 2" '0,/^    runs-on: /s//    permissions: write-all\n    runs-on: /'
 echo "workflows PASS"
