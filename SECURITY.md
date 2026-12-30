@@ -22,4 +22,4 @@ Production code never deletes or drops data and never uses raw SQL for writes. I
 as the bot staff user: internal notes, and, only if an administrator switches them on, replies to customers and changes of
 status, priority, department, assignee and team. Those need the separate key for approved actions. `dev-only/` is excluded from every release archive.
 
-Response targets (acknowledgement, fix timelines) are not yet defined.
+Reports are read by the maintainer. This is a free project without a guarantee, so no response or fix time is promised.
