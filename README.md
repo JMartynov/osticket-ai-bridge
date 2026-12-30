@@ -89,6 +89,7 @@ Release archives are built by `scripts/build_release.sh`, which always excludes 
 | [docs/openapi.yaml](docs/openapi.yaml), [docs/openapi-test.yaml](docs/openapi-test.yaml) | The same as OpenAPI 3.1; `tests/unit/test_bridge_contract.py` in adapter-osticket keeps them in step |
 | [Decision records](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/README.md) | Decisions for all repositories of the project; they are kept in the core |
 | [docs/threats.md](docs/threats.md) | What can happen, what protects against it, which test proves it |
+| [docs/not-proven-yet.md](docs/not-proven-yet.md) | What nobody has tried so far, who settles it and before which event |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | Changes, how to contribute, how to report a vulnerability |
 | [docs/correlation-id-note.md](docs/correlation-id-note.md) | Measured result: how notes and the correlation id survive osTicket's text cleaning in four versions |
 
