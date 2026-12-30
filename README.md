@@ -77,7 +77,7 @@ Release archives are built by `scripts/build_release.sh`, which always excludes 
 
 | Test | Command |
 | --- | --- |
-| Syntax, safety rules, release archive | `scripts/check_php_safety.sh`, `tests/release_test.sh` |
+| Safety rules, release archive, CI settings | `scripts/check_php_safety.sh`, `tests/release_test.sh`, `tests/workflow_test.sh` |
 | Classes that do not need osTicket | `php tests/unit/run.php` |
 | Everything on a real osTicket, in Docker | in adapter-osticket: `python docker/stand.py bridge <version>` with `OST_BRIDGE_PATH` set to `include/plugins/ai-bridge` |
 
