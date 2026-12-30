@@ -9,11 +9,15 @@ Many tests need a real osTicket. They are in
 [adapter-osticket](https://github.com/JMartynov/adapter-osticket/tree/main/tests/stand/bridge) and are named here without a
 link to a line; a person starts them.
 
+On 2026-12-30 the main protections of each line with a test were taken out, one at a time, and at least one test named in
+that line failed. Where two protections cover the same case, it may fail only when both are missing. A part
+of a line that no named test covers has not been tried. A new line needs the same trial.
+
 | Who | What can happen | What protects | Test |
 | --- | --- | --- | --- |
-| Anybody in the network | They call the plugin | Only listed addresses, HTTPS, a key in each request; an empty list means nobody | adapter-osticket: `test_only_listed_addresses_and_https` |
-| Somebody with the reading key | They send replies or change tickets | Two keys, each opens only its own addresses | `tests/unit/run.php::a key matches only its own kind` |
-| Somebody who reads the database | They use a stored key | Only hashes are stored | `tests/unit/run.php::the stored hash is not a key` |
+| Anybody in the network | They call the plugin | Only listed addresses, HTTPS, a key in each request; an empty list means nobody | adapter-osticket: `test_only_listed_addresses_and_https`, adapter-osticket: `test_a_missing_or_wrong_key_learns_nothing` |
+| Somebody with the reading key | They send replies or change tickets | Two keys, each opens only its own addresses | `tests/unit/run.php::a key matches only its own kind`, adapter-osticket: `test_each_key_opens_only_its_own_endpoints` |
+| Somebody who reads the database | They use a stored key | Only hashes are stored | `tests/unit/run.php::the stored hash is not a key`, adapter-osticket: `test_settings_store_only_hashes_and_refuse_bad_keys` |
 | A proxy with wrong settings | Everybody counts as trusted | Such a list closes the plugin | adapter-osticket: `test_a_proxy_list_that_trusts_everybody_closes_the_bridge` |
 | The bot account | It shows a ticket that it may not see | Such a ticket does not exist for the caller | adapter-osticket: `test_a_ticket_the_bot_may_not_see_does_not_exist` |
 | A mistake in our code | Data is deleted or changed past osTicket | Forbidden SQL and functions are refused in every pull request | `tests/release_test.sh` |
