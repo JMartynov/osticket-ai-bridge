@@ -77,7 +77,7 @@ Release archives are built by `scripts/build_release.sh`, which always excludes 
 
 | Test | Command |
 | --- | --- |
-| Safety rules, release archive, CI settings | `scripts/check_php_safety.sh`, `tests/release_test.sh`, `tests/workflow_test.sh` |
+| Safety rules, release archive, CI settings | `scripts/check_php_safety.sh`, `tests/release_test.sh`, `tests/workflow_test.sh`, `tests/threats_test.sh` |
 | Classes that do not need osTicket | `php tests/unit/run.php` |
 | Everything on a real osTicket, in Docker | in adapter-osticket: `python docker/stand.py bridge <version>` with `OST_BRIDGE_PATH` set to `include/plugins/ai-bridge` |
 
@@ -87,6 +87,8 @@ Release archives are built by `scripts/build_release.sh`, which always excludes 
 | --- | --- |
 | [docs/api-contract.md](docs/api-contract.md) | The HTTP/JSON contract, version 1: keys, text rules, all endpoints with examples, errors, test-only endpoints |
 | [docs/openapi.yaml](docs/openapi.yaml), [docs/openapi-test.yaml](docs/openapi-test.yaml) | The same as OpenAPI 3.1; `tests/unit/test_bridge_contract.py` in adapter-osticket keeps them in step |
+| [Decision records](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/README.md) | Decisions for all repositories of the project; they are kept in the core |
+| [docs/threats.md](docs/threats.md) | What can happen, what protects against it, which test proves it |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | Changes, how to contribute, how to report a vulnerability |
 | [docs/correlation-id-note.md](docs/correlation-id-note.md) | Measured result: how notes and the correlation id survive osTicket's text cleaning in four versions |
 

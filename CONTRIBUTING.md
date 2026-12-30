@@ -23,6 +23,7 @@ GPL-2.0 only. Never copy code from the MIT core or the adapters, and never add P
 ```bash
 bash tests/release_test.sh
 bash tests/workflow_test.sh
+bash tests/threats_test.sh
 bash scripts/check_php_safety.sh
 php tests/unit/run.php        # needs PHP on your computer
 ```
@@ -49,3 +50,11 @@ pre-commit install
 - **A change to writing, sending, access rights or deletion:** review in rounds, until a round finds nothing.
 - The same kind of mistake is found twice: look for all other places of this kind before the next round.
 - A finding is still disputed after two rounds: the maintainer decides.
+
+## Updates of actions, images and packages
+
+GitHub proposes newer versions of the pinned actions once a month. Such a proposal is only a hint: the maintainer reads what
+changed, makes the change in an own commit and closes the proposal.
+
+**Look for newer versions by hand before each release**, because nothing reports them: the gitleaks image in the workflow, the
+hooks in `.pre-commit-config.yaml` and the PHP versions that osTicket supports.
