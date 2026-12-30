@@ -47,10 +47,13 @@ unsafe_release() {
     in_rights && /write/ { print "every job may write" }
     in_jobs && /^  [A-Za-z0-9_-]+:/ { end_job(); job = $1; sub(/:$/, "", job); jobs[job] = 1 }
     /^    needs:/ { list = $0; gsub(/^    needs:|[\[\],]/, " ", list) }
-    /^    permissions: *write-all/ || /^      [a-z-]+: write/ { writes = 1 }
+    /^    [a-z-]+:/ { job_rights = ($1 == "permissions:") }
+    job_rights && /write/ { writes = 1 }
     /^      - uses: / && !/actions\/download-artifact@/ { code = 1 }
     /^        uses: / && !/actions\/download-artifact@/ { code = 1 }
     /^(      - |        )run:/ && (!/run: gh release create / || /[;&|`]|\$\(/) { code = 1 }
+    /release_evidence\.py --root / { evidence = 1 }
+    /build_release\.sh/ && !/bash -n/ && !evidence { early = 1 }
     /php -l$/ { syntax = 1 }
     /php tests\/unit\/run\.php/ { unit = 1 }
     END {
@@ -60,6 +63,7 @@ unsafe_release() {
       for (j in jobs) if (j != writer && !(j in waits)) print "does not wait for " j
       if (!syntax) print "no syntax check"
       if (!unit) print "no unit tests"
+      if (!evidence || early) print "builds without asking for the slow tests"
     }
   ' "$1"
 }
@@ -97,6 +101,9 @@ spoiled() { # expected finding, sed command that takes a protection out
 }
 spoiled "no syntax check" '/php -l$/d'
 spoiled "no unit tests" '/php tests\/unit\/run\.php/d'
+spoiled "without asking for the slow tests" '/release_evidence\.py --root/d'
+spoiled "jobs that may write: 2" '0,/^    runs-on: /s//    permissions: {contents: write}\n    runs-on: /'
+spoiled "jobs that may write: 2" '0,/^    runs-on: /s//    permissions:\n      contents: "write"\n    runs-on: /'
 spoiled "does not wait for check" 's/needs: \[check, build\]/needs: [build]/'
 spoiled "may write and uses" 's/- run: gh release create/- run: bash scripts\/build_release.sh; gh release create/'
 spoiled "may write and uses" 's/\(- run: gh release create .*\)/\1 \&\& php tests.php/'
