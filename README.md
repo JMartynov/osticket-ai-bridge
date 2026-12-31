@@ -13,6 +13,17 @@ osTicket 1.16.6 and 1.18.1 are no longer maintained and have known vulnerabiliti
 > Licence: **GPL-2.0**, kept strictly separate from the MIT-licensed `support-agent-core`; the two talk only over
 > HTTP/JSON.
 
+## What you can do with it
+
+| You want to | Start here |
+| --- | --- |
+| Connect Claude with a **test copy** of osTicket, with one line | [Installer](https://github.com/JMartynov/support-agent-osticket-installer) |
+| Install only the plugin | [Installation](#installation) |
+| Write your own program that reads tickets and writes notes | [API](docs/api-contract.md) |
+| Understand an error | [All errors and what helps](docs/errors.md) |
+
+Not there? [Report it](https://github.com/JMartynov/osticket-ai-bridge/issues/new/choose), without keys and without text of real tickets.
+
 ## How it fits
 
 ```
@@ -30,6 +41,13 @@ osTicket ── include/plugins/ai-bridge (this repo, PHP, GPL-2.0)
 ## Installation
 
 Try it on a copy of the helpdesk first, and make a backup of the database.
+
+**With one command.** Copy the folders `installer` and `include/plugins/ai-bridge` into one folder on the server, so that
+`ai-bridge` lies next to `setup.php`, and run `sudo php setup.php install`. It looks at everything first and says what is
+missing. Then it installs the plugin, an account without any permission, and a reading key. `check` changes nothing, `remove`
+takes everything back. What differs between the versions of osTicket is in one file each, in `installer/versions/`.
+
+**By hand:**
 
 1. In osTicket, create a **staff account for the bot**, with a role that has only the rights it needs, and give it access
    to the departments whose tickets the framework may see. Tickets of other departments do not exist for the bridge.
@@ -82,6 +100,7 @@ nothing of this repository: a changed script or a changed action of the build ca
 | --- | --- |
 | Safety rules, release archive, CI settings | `scripts/check_php_safety.sh`, `tests/release_test.sh`, `tests/workflow_test.sh`, `tests/threats_test.sh` |
 | Classes that do not need osTicket | `php tests/unit/run.php` |
+| The setup script, on an original osTicket, with each fault once | in support-agent-osticket-installer: `python -m pytest -m clean` |
 | Everything on a real osTicket, in Docker | in adapter-osticket: `python docker/stand.py bridge <version>` with `OST_BRIDGE_PATH` set to `include/plugins/ai-bridge` |
 
 ## Documentation
