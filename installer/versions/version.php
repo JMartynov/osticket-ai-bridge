@@ -86,7 +86,9 @@ abstract class OsTicketWithInstances extends OsTicketVersion
 
     public function config(Plugin $plugin): PluginConfig
     {
-        return $this->instance($plugin)->getConfig();
+        $instance = $this->instance($plugin) ?? throw new SetupError('The plugin has no instance any more',
+            'Run: remove. After that: install');
+        return $instance->getConfig();
     }
 
     public function isOn(Plugin $plugin): bool
