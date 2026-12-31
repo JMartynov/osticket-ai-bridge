@@ -27,6 +27,8 @@ bad_sql=(
   "lib/db.php|\$sql = 'INSERT INTO ' . TICKET_TABLE;"
   "lib/db.php|\$sql = 'UPDATE ' . TICKET_TABLE . ' SET staff_id = 1';"
   "lib/tickets.php|db_query('SELECT 1');"
+  "lib/tickets.php|\$x = new mysqli('host');"
+  "lib/tickets.php|mysqli_query(\$link, 'SELECT 1');"
   "lib/text.php|eval(\$text);"
   "lib/text.php|\$x = unserialize(\$text);"
   "api/router.php|exec('id');"
@@ -39,4 +41,7 @@ for case in "${bad_sql[@]}"; do
     echo "PHP safety FAIL: not caught: $case"; exit 1
   fi
 done
+# The setup script follows the same rules, and ships only in the installer's package.
+bash "$ROOT/scripts/check_php_safety.sh" "$ROOT/installer" >/dev/null || { echo "PHP safety FAIL: installer rejected"; exit 1; }
+if grep -q 'setup.php' <<<"$listing"; then echo "release archive FAIL: the setup script is in the plugin"; exit 1; fi
 echo "PHP safety PASS"

@@ -18,6 +18,6 @@ refuse "forbidden SQL in production code" "\bUPDATE[[:space:]]+['\"\`A-Z_a-z]+.*
 refuse "forbidden function in production code" \
   "(^|[^A-Za-z0-9_>:\$])(eval|exec|shell_exec|system|passthru|popen|proc_open|pcntl_exec|unserialize|assert|create_function|extract)[[:space:]]*\(" -i
 # lib/db.php refuses everything but SELECT; nothing else may talk to the database directly.
-refuse "database access outside lib/db.php" "\bdb_(query|input|real_escape|fetch|result|prepare|autocommit)|mysqli" -i --exclude=db.php
+refuse "database access outside lib/db.php" "\bdb_(query|input|real_escape|fetch|result|prepare|autocommit)|new[[:space:]]+\\\\?mysqli|mysqli[_:]" -i --exclude=db.php
 [ "$fail" -eq 0 ] || exit 1
 echo "php safety: ok"

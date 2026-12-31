@@ -343,6 +343,29 @@ $tests = array(
         same(array(), $settings->applyFields());
         same(false, $settings->repliesOn());
     },
+    'the setup knows the same osTicket versions as the plugin' => function () {
+        require_once __DIR__ . '/../../installer/versions/version.php';
+        $tested = $outdated = array();
+        foreach (OsTicketVersion::series() as $series) {
+            $rules = OsTicketVersion::of("$series.0");
+            array_push($tested, ...$rules->tested());
+            array_push($outdated, ...$rules->outdated());
+            foreach ($rules->tested() as $version) {
+                same(true, str_starts_with($version, "$series."));
+            }
+        }
+        $plugin = new ReflectionClass(Settings::class);
+        same(array(), array_merge(array_diff($plugin->getConstant('TESTED'), $tested),
+            array_diff($tested, $plugin->getConstant('TESTED'))));
+        same(array(), array_merge(array_diff($plugin->getConstant('OUTDATED'), $outdated),
+            array_diff($outdated, $plugin->getConstant('OUTDATED'))));
+        same(null, OsTicketVersion::of('1.15.8'));
+        same(null, OsTicketVersion::of('2.0'));
+    },
+    'the start of the setup is readable for an old PHP' => function () {
+        $start = (string) file_get_contents(__DIR__ . '/../../installer/setup.php');
+        same(0, preg_match('/readonly|\bfn\b|match|=>|: ?(void|never|string)\b|\?->/', $start));
+    },
     'the map of changes' => function () {
         $names = array('status_id', 'team_id');
         $map = static fn ($value, $nullable) => (new Input(array('set' => $value)))->idMap('set', $names, $nullable);
