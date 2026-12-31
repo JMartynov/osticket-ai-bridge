@@ -287,6 +287,20 @@ $tests = array(
         refused(static fn () => (new Input(array('limit' => '0')))->limit());
         refused(static fn () => (new Input(array('limit' => array('1'))))->limit());
     },
+    'a text that is not complete' => function () {
+        // osTicket's columns hold 65,535 bytes. The database drops the rest without an error, at a whole character.
+        $cut = static fn (string $stored) => Text::fromColumn($stored, Text::fromHtml($stored));
+        same(array('Short', false), $cut('<p>Short</p>'));
+        same(false, $cut(str_repeat('a', 65531))[1]);
+        foreach (array(str_repeat('a', 65535), str_repeat("\u{20AC}", 21845), 'a' . str_repeat("\u{20AC}", 21844),
+            'aa' . str_repeat("\u{E4}", 32766)) as $full) {
+            same(array($full, true), $cut($full));
+        }
+        same(array('b', true), $cut('b<i>' . str_repeat(' ', 65531)));
+        // A column that somebody has made larger: here only the limit of an answer counts.
+        same(array(str_repeat('a', 70000), false), $cut(str_repeat('a', 70000)));
+        same(array(str_repeat('a', 100000), true), $cut(str_repeat('a', 100001)));
+    },
     'the hash of a reply' => function () {
         same(Text::matchHash('a b c'), Text::matchHash(" a \u{A0}\u{2003}b\r\n\t\u{3000}c\n"));
         same(true, Text::matchHash('ab') !== Text::matchHash("a\u{180E}b"));

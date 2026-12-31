@@ -3,7 +3,7 @@
 _Status: **settled for the code** after the independent review of 2026-12-23; owner decisions still open are
 marked. The machine-readable form is
 [openapi.yaml](openapi.yaml); the test-only part is [openapi-test.yaml](openapi-test.yaml). A test keeps the documents
-in step. Why each endpoint exists: adapter-osticket, `docs/osticket-workflows.md`; experiments named E-… are listed there. The plugin in this repository (1.2.0) answers contract **1.2**; no version has been
+in step. Why each endpoint exists: adapter-osticket, `docs/osticket-workflows.md`; experiments named E-… are listed there. The plugin in this repository (1.3.0) answers contract **1.3**; no version has been
 released yet. Marks such as [contract 1.1] say since which contract a part exists._
 
 Marks such as **(E-05)** name the experiment that confirmed a statement on 2026-12-23 on running, unmodified osTicket
@@ -156,13 +156,37 @@ osTicket sets a session cookie on every answer (E-13). It has no meaning here; t
   part of one character. The answer does not say so.
 - Control characters except tab and line break, and invalid UTF-8, are refused with `VALIDATION_ERROR`.
 
+### Texts whose end is missing
+
+[contract 1.3] Articles, canned responses, subjects and values of form fields say when their end is missing. A
+plugin with an older contract does not send these fields; then it is unknown.
+
+| Text | Mark |
+| --- | --- |
+| `answer` in `/knowledge` | `answer_truncated` |
+| `body` in `/templates` | `body_truncated` |
+| `subject` of a ticket, in `/tickets/{id}`, `/tickets/{id}/history` and `/tickets/search` | `subject_truncated` |
+| `custom_fields` of the ticket, `facts` of the customer | `custom_fields_truncated`, `facts_truncated`: the names of the fields |
+
+There are two reasons:
+
+- **osTicket's own column is full.** osTicket keeps these texts in database columns of the type `TEXT`, which hold 65,535
+  bytes, HTML included, and it switches off the strict mode of the database. So the database stores the beginning of a longer text and
+  drops the rest **without an error**. The staff panel shows only the beginning then, too: the end is lost, and nobody can
+  read it in osTicket. The bridge sets the mark when at most 3 bytes of the column are free, because the database
+  cuts at a whole character. A text that just fits is marked as well; the two cannot be told apart.
+- **The text is longer than one text in an answer** (100,000 characters). In an unchanged osTicket this cannot happen here,
+  because the column holds less. It can happen if somebody has made the column larger.
+
+The plugin does not repair such a text. In osTicket, shorten the article or split it into two.
+
 ### Limits
 
 | Subject | Limit |
 | --- | --- |
 | Note, reply | 1 to 60,000 **bytes** in UTF-8, counted after `&`, `<` and `>` became `&amp;`, `&lt;` and `&gt;` and, in notes, after replacing characters; otherwise `VALIDATION_ERROR`. Above 65,535 bytes osTicket stores the text as a file, and a correlation id in it is no longer found in the database column (E-04) |
 | `limit` | 1 to 100, default 50; other values are refused |
-| One text in an answer | 100,000 characters (osTicket returned up to 131,002 unchanged, E-04), then `body_truncated: true`. [contract 1.2] Also true when osTicket moved a long text to a file and the file is missing or incomplete |
+| One text in an answer | 100,000 characters (osTicket returned up to 131,002 unchanged, E-04), then `body_truncated: true`. [contract 1.2] Also true when osTicket moved a long text to a file and the file is missing or incomplete. For the other texts see "Texts whose end is missing" |
 | One answer | About 1 MB: a page may hold fewer items than `limit`; `has_more` is always right |
 | Attachment | `max_attachment_mb` |
 
@@ -270,8 +294,8 @@ Example `Health`:
 ```json
 {
   "ok": true,
-  "contract": "1.2",
-  "bridge_version": "1.2.0",
+  "contract": "1.3",
+  "bridge_version": "1.3.0",
   "osticket_version": "1.18.5",
   "php_version": "8.4.2",
   "server_time": "2026-12-23T09:15:02Z",
@@ -301,6 +325,9 @@ suddenly leads to another helpdesk. It does not reveal the secret. `unstorable_c
 Since contract 1.1 `capabilities` has `ticket_search: true`. A client that does not see
 it does not use the two search addresses. Everything of contract 1.0 stays as it is.
 Since contract 1.2 entries get `auto_kind` and tickets get `fields_omitted`. No new capability is needed.
+Since contract 1.3 texts from columns with a limit say when their end is missing: `answer_truncated`, `body_truncated` of
+a canned response, `subject_truncated`, `custom_fields_truncated` and `facts_truncated` (section 4, "Texts whose end is
+missing"). No new capability is needed.
 `warnings`: `bot_role_can_delete`, `allowed_ips_any`, `proxy_not_declared`, `intl_missing`, `tables_without_transactions`, `osticket_version_untested`,
 `osticket_version_outdated`. A lost bot account or missing setup gives `notes: false`.
 
@@ -334,6 +361,7 @@ Example `TicketDetail`:
     "ticket_id": 104,
     "number": "482913",
     "subject": "Cannot connect after the update",
+    "subject_truncated": false,
     "state": "open",
     "status_id": 1,
     "priority_id": 2,
@@ -357,6 +385,7 @@ Example `TicketDetail`:
     ],
     "related_omitted": 0,
     "custom_fields": {"product_version": "2026.1"},
+    "custom_fields_truncated": [],
     "fields_omitted": 1,
     "form_attachments": [
       {
@@ -372,7 +401,8 @@ Example `TicketDetail`:
     "user_id": 31,
     "organization_id": 4,
     "is_vip": false,
-    "facts": {"region": "EU"}
+    "facts": {"region": "EU"},
+    "facts_truncated": []
   },
   "entries": [
     {
@@ -535,6 +565,7 @@ Example `TicketHistory`:
       "ticket_id": 61,
       "number": "401277",
       "subject": "Licence not accepted",
+      "subject_truncated": false,
       "state": "closed",
       "status_id": 3,
       "same_customer": true,
@@ -604,6 +635,7 @@ Example `TicketList`:
       "ticket_id": 104,
       "number": "482913",
       "subject": "Cannot connect after the update",
+      "subject_truncated": false,
       "excerpt": "The connection fails since the update.",
       "state": "open",
       "status_id": 1,
@@ -754,6 +786,7 @@ Example `KnowledgePage`:
       "category_id": 3,
       "question": "How do I reset the password?",
       "answer": "Open the profile page.",
+      "answer_truncated": false,
       "visibility": "public",
       "language": "en_US",
       "topic_ids": [2],
@@ -779,6 +812,7 @@ Example `TemplatePage`:
       "template_id": 5,
       "title": "Ask for the log file",
       "body": "Hello %{recipient.name.first},\nplease send us the log file.",
+      "body_truncated": false,
       "department_id": null,
       "language": "en_US",
       "updated_at": "2026-11-20T12:00:00Z"

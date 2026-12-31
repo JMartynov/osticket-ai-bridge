@@ -1,0 +1,10 @@
+# Every quick check in one command: python -m saf_testkit.check (from support-agent-core).
+# The tests on a real osTicket are in adapter-osticket.
+affected_tests = false
+commands = [
+  "bash scripts/check_php_safety.sh",
+  "bash tests/release_test.sh",
+  "bash tests/workflow_test.sh",
+  "bash tests/threats_test.sh",
+  "bash tests/unit_test.sh",
+]

@@ -49,7 +49,9 @@ final class Tickets
         foreach ($rows as $row) {
             $id = (int) $row['ticket_id'];
             $thread = (int) $row['thread_id'];
-            $row['subject'] = trim(Text::decode((string) ($answers[$id]['subject']['value'] ?? '')));
+            $stored = (string) ($answers[$id]['subject']['value'] ?? '');
+            $row['subject'] = trim(Text::decode($stored));
+            $row['is_subject_cut'] = Text::fromColumn($stored, $row['subject'])[1];
             $row['priority_id'] = (int) ($answers[$id]['priority']['value_id'] ?? 0);
             $row['hold'] = $hold === '' ? null : Fields::isYes($answers[$id][$hold] ?? null);
             $row['entry_id'] = $entries[$thread]['id'] ?? 0;
@@ -78,6 +80,7 @@ final class Tickets
             'ticket_id' => (int) $row['ticket_id'],
             'number' => (string) $row['number'],
             'subject' => Text::cut($row['subject'])[0],
+            'subject_truncated' => $row['is_subject_cut'],
             'state' => $row['state'],
             'status_id' => (int) $row['status_id'],
             'priority_id' => self::idOrNull($row['priority_id']),
@@ -104,6 +107,9 @@ final class Tickets
         $names = $this->settings->customFields();
         list($related, $omitted) = $this->related($row);
         $orgId = (int) $row['org_id'];
+        list($fields, $cutFields) = Fields::split(Fields::readable('T', $id, $names));
+        list($facts, $cutFacts) = Fields::split(Fields::readable('U', (int) $row['user_id'], $names)
+            + Fields::readable('O', $orgId, $names));
         return array(
             'ticket' => self::summary($row) + array(
                 'topic_id' => self::idOrNull($row['topic_id']),
@@ -117,7 +123,8 @@ final class Tickets
                 'version_token' => $row['version'],
                 'related' => $related,
                 'related_omitted' => $omitted,
-                'custom_fields' => (object) Fields::readable('T', $id, $names),
+                'custom_fields' => $fields,
+                'custom_fields_truncated' => $cutFields,
                 'fields_omitted' => Fields::omitted($id, array('subject', 'priority', $this->settings->text('hold_field'), ...$names)),
                 'form_attachments' => Fields::files($id),
             ),
@@ -125,8 +132,8 @@ final class Tickets
                 'user_id' => (int) $row['user_id'],
                 'organization_id' => self::idOrNull($orgId),
                 'is_vip' => $this->isVip((int) $row['user_id'], $orgId),
-                'facts' => (object) (Fields::readable('U', (int) $row['user_id'], $names)
-                    + Fields::readable('O', $orgId, $names)),
+                'facts' => $facts,
+                'facts_truncated' => $cutFacts,
             ),
             'entries' => $page['entries'],
             'older_entries_omitted' => $page['omitted'],
@@ -153,6 +160,7 @@ final class Tickets
                 'ticket_id' => $other,
                 'number' => (string) $one['number'],
                 'subject' => Text::cut($one['subject'])[0],
+                'subject_truncated' => $one['is_subject_cut'],
                 'state' => $one['state'],
                 'status_id' => (int) $one['status_id'],
                 'same_customer' => (int) $one['user_id'] === $userId,

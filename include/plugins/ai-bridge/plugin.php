@@ -4,7 +4,7 @@
 
 return array(
     'id' => 'ai-bridge:osticket',
-    'version' => '1.2.0',
+    'version' => '1.3.0',
     'ost_version' => '1.16',
     'name' => 'AI Bridge',
     'author' => 'Support Agent Framework',

@@ -6,7 +6,7 @@ namespace AiBridge;
 
 final class Settings
 {
-    public const BRIDGE_CONTRACT = '1.2';
+    public const BRIDGE_CONTRACT = '1.3';
     private const TESTED = array('1.18.5', '1.17.9', '1.18.1', '1.16.6');
     private const OUTDATED = array('1.18.1', '1.16.6');
 

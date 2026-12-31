@@ -22,4 +22,6 @@ of a line that no named test covers has not been tried. A new line needs the sam
 | The bot account | It shows a ticket that it may not see | Such a ticket does not exist for the caller | adapter-osticket: `test_a_ticket_the_bot_may_not_see_does_not_exist` |
 | A mistake in our code | Data is deleted or changed past osTicket | Forbidden SQL and functions are refused in every pull request | `tests/release_test.sh` |
 | A mistake when packing | Test addresses get into a real installation | `dev-only/` is not in the archive | `tests/release_test.sh` |
+| A mistake in our code | A plugin with a syntax error is released | The release waits for the syntax check and the unit tests with every PHP version | `tests/workflow_test.sh` |
+| Somebody who changes a script or an action of the build | It changes releases on GitHub | Only the last job may write; it runs nothing of the repository. The archive itself can still be changed by the build: a person looks at the draft | `tests/workflow_test.sh` |
 | An administrator of osTicket | They change keys, addresses or switches | They may do that: **accepted** | No test |
