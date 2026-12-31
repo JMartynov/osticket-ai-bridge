@@ -374,7 +374,8 @@ final class Helpdesk
         $this->rules->isOn($this->plugin())
             ? $findings->ok('The plugin is switched on')
             : $findings->problem('The plugin is switched off, or it is set up twice',
-                'In Admin Panel > Manage > Plugins switch on the plugin and exactly one instance of it.');
+                'In Admin Panel > Manage > Plugins switch on the plugin and exactly one instance of it.'
+                . ' Is there no instance? Then run: remove. After that: install');
         $this->hasBot($made)
             ? $findings->ok('The agent "' . self::USER . '" is active')
             : $findings->problem('The bot account is locked or was deleted',
@@ -618,7 +619,8 @@ final class Setup
     public function check(): void
     {
         $this->examine();
-        if (isset($this->place->made()['finished'])) {
+        // Damaged files first: osTicket 1.16 shows such a plugin as switched off, which would mislead.
+        if (isset($this->place->made()['finished']) && $this->place->isComplete()) {
             $findings = new Findings();
             $this->helpdesk->examineInstalled($findings, $this->place->made());
             $findings->settle('Solve the points marked with X, then run the same command again.');
