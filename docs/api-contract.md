@@ -315,6 +315,7 @@ Example `Health`:
     "max_attachment_bytes": 26214400,
     "unstorable_characters": [["U+10000", "U+10FFFF"]]
   },
+  "articles": {"public": 12, "internal": 3},
   "warnings": ["bot_role_can_delete"]
 }
 ```
@@ -328,6 +329,8 @@ Since contract 1.2 entries get `auto_kind` and tickets get `fields_omitted`. No 
 Since contract 1.3 texts from columns with a limit say when their end is missing: `answer_truncated`, `body_truncated` of
 a canned response, `subject_truncated`, `custom_fields_truncated` and `facts_truncated` (section 4, "Texts whose end is
 missing"). No new capability is needed.
+[contract 1.3] `articles` counts the FAQ articles, with the same meaning of `public` and `internal` as `visibility` in
+`GET /knowledge`. Zero public articles explain why a client finds nothing that it may show to a customer.
 `warnings`: `bot_role_can_delete`, `allowed_ips_any`, `proxy_not_declared`, `intl_missing`, `tables_without_transactions`, `osticket_version_untested`,
 `osticket_version_outdated`. A lost bot account or missing setup gives `notes: false`.
 

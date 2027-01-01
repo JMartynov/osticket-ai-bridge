@@ -41,6 +41,9 @@ abstract class OsTicketVersion
     /** The place where osTicket keeps the plugin's settings. */
     abstract public function config(Plugin $plugin): PluginConfig;
 
+    /** How many mail servers (SMTP) are switched on for sending. */
+    abstract public function mailServers(): int;
+
     /** Switched on, with exactly one set of settings: with none or two the plugin answers nobody. */
     abstract public function isOn(Plugin $plugin): bool;
 
@@ -98,6 +101,11 @@ abstract class OsTicketWithInstances extends OsTicketVersion
             $on += $instance->isEnabled() ? 1 : 0;
         }
         return $plugin->isActive() && $on === 1;
+    }
+
+    public function mailServers(): int
+    {
+        return (int) SmtpAccount::objects()->filter(array('active' => 1))->count();
     }
 
     private function instance(Plugin $plugin): ?PluginInstance

@@ -104,6 +104,7 @@ final class Endpoints
                 'max_attachment_bytes' => $this->settings->maxAttachmentBytes(),
                 'unstorable_characters' => $ranges,
             ),
+            'articles' => Catalog::countArticles(),
             'warnings' => $this->warnings(),
         );
     }
