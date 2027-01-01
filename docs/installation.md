@@ -5,6 +5,9 @@ What the other repositories need: [overview in the core](https://github.com/JMar
 
 **Use a test copy of osTicket first, and make a backup of its database.** The plugin was tested with made-up data only.
 
+**A copy still knows the addresses of your real customers.** Before you start it, [switch off its e-mail](https://github.com/JMartynov/support-agent-osticket-installer/blob/main/docs/ERRORS.md#a-test-copy-must-not-write-to-real-customers).
+`setup.php check` warns about it; the way by hand does not.
+
 ## What you need
 
 On the server of osTicket:
@@ -53,7 +56,7 @@ Only for work on the code:
 | --- | --- | --- |
 | A shell on the server, with `sudo` | `setup.php`, or to copy the folder | The administrator of the server |
 | An administrator account in osTicket | The way by hand, and the settings page | The administrator of osTicket |
-| The address of the calling computer, **as the server sees it** | The list of allowed addresses | `setup.php` proposes the address of your SSH connection |
+| The address of the calling computer, **as the server sees it** | The list of allowed addresses | Give it with `--allow`. Without it `setup.php` asks; it can propose the address of your SSH connection only if `sudo` passes it on, which it normally does not |
 
 The plugin itself works as an account of osTicket, the **bot account**. `setup.php` makes one without any permission and without a
 password. By hand you make it yourself. It never needs the right to delete.

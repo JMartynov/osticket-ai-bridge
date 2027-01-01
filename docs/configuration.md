@@ -9,7 +9,7 @@ the plugin; in 1.16 to the plugin itself. osTicket stores them in its database.
 
 **With `setup.php`:** it fills in everything for a first test: the bot account, a reading key and the allowed addresses. All other fields
 keep the values of a new installation. `--plain-http` switches off *Refuse plain HTTP*. Later,
-[`new-code` and `allow`](cli.md#setupphp) change the key and the addresses; no other field is touched.
+[`new-code` and `allow`](cli.md#setupphp) change the key and the addresses. `new-code` also empties *Reading key, successor*; no other field is touched.
 
 ## Access
 
@@ -99,7 +99,7 @@ openssl rand -hex 32
 | `TRUSTED_PROXIES` | `include/ost-config.php` of osTicket | The addresses of your reverse proxy, see below. Empty after the installation of osTicket |
 | `SECRET_SALT` | The same file | Random secret of osTicket. The plugin makes the id of the installation and the conversation tokens from it. Never change it for the plugin |
 | `OSTICKET_TEST_MODE`, `OSTICKET_TEST_KEY` | Environment of the web server | Only on test servers, and only with the folder `dev-only`. `1`, and a key of at least 32 characters. Never set them on a helpdesk |
-| `SSH_CLIENT` | Environment of `setup.php` | Set by SSH. The script proposes this address as the allowed one |
+| `SSH_CLIENT` | Environment of `setup.php` | Set by SSH. The script proposes this address as the allowed one. `sudo` normally removes it |
 
 ### Behind a reverse proxy
 

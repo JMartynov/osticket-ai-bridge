@@ -44,7 +44,7 @@ customer replies and field changes are off. By hand, update, remove: [docs/insta
 
 ## Most used commands
 
-Made-up host; `$KEY` is the reading key.
+Made-up host; `$KEY` is the reading key. The commands are for bash. On Windows use Git Bash: in Windows PowerShell 5.1, `curl` is another command.
 
 ```bash
 # Does it work?

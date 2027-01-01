@@ -11,7 +11,7 @@ like this plugin, without PHP.
 Follow [installation.md](installation.md). You then have the address of osTicket and a **reading key**. `setup.php` prints both inside
 one connection code for the installer. For calls with `curl`, the way by hand is easier, because you make the key yourself.
 
-Put both into variables (made-up values here):
+Put both into variables (made-up values here). The commands are for bash. On Windows use Git Bash: in Windows PowerShell 5.1, `curl` is another command.
 
 ```bash
 export BRIDGE=https://helpdesk.example.com/api/ai-bridge/v1

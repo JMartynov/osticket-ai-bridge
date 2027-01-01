@@ -19,7 +19,7 @@ php setup.php COMMAND [options]
 | --- | --- | --- |
 | `check` | Looks at the server and changes nothing | – |
 | `install` | Installs the plugin, a bot account and a reading key, then prints a connection code. Run again: repairs or updates the files and keeps the settings | Yes |
-| `new-code` | Makes a new reading key. The old connection code stops working at once | No |
+| `new-code` | Makes a new reading key. The old connection code stops working at once, and so does a prepared successor key | No |
 | `allow` | Adds an address that may connect | No |
 | `remove` | Takes away everything that `install` made. Notes in tickets stay | Yes |
 | `help`, `--help`, `-h` | Shows the commands and options | – |
@@ -27,7 +27,7 @@ php setup.php COMMAND [options]
 | Option | Value | For | Without it |
 | --- | --- | --- | --- |
 | `--web-root FOLDER` | The folder with osTicket's `main.inc.php` | all | The usual places are tried, such as `/var/www/html` and `/var/www/osticket` |
-| `--allow ADDRESS` | Address or network of the calling computer; several with commas, or repeat the option. At most a `/16` (IPv4) or `/48` (IPv6) | `install`, `allow` | The script asks, and proposes the address of your SSH connection |
+| `--allow ADDRESS` | Address or network of the calling computer; several with commas, or repeat the option. At most a `/16` (IPv4) or `/48` (IPv6) | `install`, `allow` | The script asks. It proposes the address of your SSH connection if it can see it; `sudo` normally hides it |
 | `--department NAME` | Department whose tickets may be seen; repeat it for more | `install` | Only the default department of osTicket |
 | `--email ADDRESS` | Address of the bot account. osTicket wants one; nothing is sent to it | `install` | `support-agent@` and the host of osTicket |
 | `--plain-http` | – | `check`, `install` | A helpdesk without HTTPS is a problem. Only for a test on one computer |

@@ -6,7 +6,7 @@ Every address of the plugin, with one example each. The exact rules, all fields 
 
 ## Before the first call
 
-The examples use two variables. Host and key are made up:
+The examples use three variables. Host and keys are made up. The commands are for bash. On Windows use Git Bash: in Windows PowerShell 5.1, `curl` is another command.
 
 ```bash
 BRIDGE=https://helpdesk.example.com/api/ai-bridge/v1
