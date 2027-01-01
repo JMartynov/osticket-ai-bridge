@@ -396,7 +396,7 @@ final class Helpdesk
         $canSend && $findings->warning("This osTicket can send e-mail with the program $program of this server",
             'In a test copy, set sendmail_path = /bin/true in the php.ini of the web server and in '
             . (php_ini_loaded_file() ?: 'the php.ini of this command')
-            . ', then restart PHP-FPM (with Nginx) or Apache. A file of the PHP-FPM pool can set it, too.');
+            . ', then restart PHP-FPM (with Nginx) or Apache. Files in conf.d and those of a PHP-FPM pool win over php.ini.');
         // The web server can have other settings, so this does not say that nothing can be sent.
         $servers > 0 || $canSend || $findings->ok('No way to send e-mail was found with the PHP settings of this command.'
             . ' The website can have others: test it once with your own address');
