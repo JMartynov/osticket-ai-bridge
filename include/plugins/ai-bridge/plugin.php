@@ -1,5 +1,6 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 JMartynov and contributors
 // osticket-ai-bridge: manifest read by osTicket.
 
 return array(
