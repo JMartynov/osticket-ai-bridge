@@ -41,6 +41,7 @@ jobs:
       - run: bash tests/release_test.sh
       - run: bash tests/workflow_test.sh
       - run: bash tests/threats_test.sh
+      - run: bash tests/docs_test.sh
 
   gitleaks:
     runs-on: ubuntu-latest
