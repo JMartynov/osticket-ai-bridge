@@ -12,5 +12,5 @@ are set; "by when" names the event before which a point has to be settled.
 | osTicket with other plugins, other languages, more or fewer PHP modules, or a MySQL database. The test installations use MariaDB | Administrator, on a copy of the helpdesk | Before the plugin is installed in the real helpdesk |
 | Real mail delivery of a customer reply: the test installations catch every mail | Administrator | Before replies to real customers |
 | Speed and load on a large helpdesk | Administrator, on a copy of the helpdesk | Before the first real customer |
-| The automatic checks and the release job on GitHub: none has run there yet ([core #5](https://github.com/JMartynov/support-agent-core/issues/5)) | Maintainer | When GitHub Actions is switched on |
+| The release job on GitHub: it has not run yet ([core #5](https://github.com/JMartynov/support-agent-core/issues/5)) | Maintainer | With the first release |
 | Special characters in notes typed in the staff panel, in e-mails and in tables converted to `utf8mb4` ([measured so far](correlation-id-note.md)) | Maintainer | Before the first real customer |
