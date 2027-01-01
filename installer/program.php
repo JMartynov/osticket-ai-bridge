@@ -383,18 +383,23 @@ final class Helpdesk
     /** A copy of a real osTicket keeps its mail settings, and whoever tries something there writes to real customers. */
     public function examineMail(Findings $findings): void
     {
-        $servers = $this->rules?->mailServers() ?? 0;
+        if ($this->rules === null) {
+            return; // not supported, and nobody knows where this series keeps its mail servers
+        }
+        $servers = $this->rules->mailServers();
         $servers > 0 && $findings->warning("This osTicket can send e-mail over $servers mail server(s) (SMTP)",
-            'In a test copy, switch each one off: Admin Panel > Emails > Emails > the address > Outgoing (SMTP).');
+            "In a test copy, switch each one off: Admin Panel > Emails > Emails > the address > {$this->rules->mailSwitch()}.");
         // Without a mail server, or if it fails, osTicket uses PHP's own mail function.
         $program = trim(explode(' ', trim((string) ini_get('sendmail_path')))[0], '"\'');
         $canSend = function_exists('mail') && $program !== '' && !in_array(basename($program), array('true', 'false'), true)
             && (!str_starts_with($program, '/') || is_executable($program));
         $canSend && $findings->warning("This osTicket can send e-mail with the program $program of this server",
-            'In a test copy, set sendmail_path = /bin/true in the php.ini of the web server and of this command,'
-            . ' then restart the web server.');
-        // The web server can have a php.ini of its own, so this does not say that nothing can be sent.
-        $servers > 0 || $canSend || $findings->ok('No way to send e-mail was found with the PHP settings of this command');
+            'In a test copy, set sendmail_path = /bin/true in the php.ini of the web server and in '
+            . (php_ini_loaded_file() ?: 'the php.ini of this command')
+            . ', then restart PHP-FPM (with Nginx) or Apache. A file of the PHP-FPM pool can set it, too.');
+        // The web server can have other settings, so this does not say that nothing can be sent.
+        $servers > 0 || $canSend || $findings->ok('No way to send e-mail was found with the PHP settings of this command.'
+            . ' The website can have others: test it once with your own address');
     }
 
     /** What people switch off or delete by mistake after the installation. */
