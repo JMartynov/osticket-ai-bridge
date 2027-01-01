@@ -30,6 +30,7 @@ GPL-2.0 only. Never copy code from the MIT core or the adapters, and never add P
 bash tests/release_test.sh
 bash tests/workflow_test.sh
 bash tests/threats_test.sh
+bash tests/docs_test.sh
 bash scripts/check_php_safety.sh
 php tests/unit/run.php        # needs PHP on your computer
 ```

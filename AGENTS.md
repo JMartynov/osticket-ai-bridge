@@ -9,6 +9,7 @@ repeat them.
 bash tests/release_test.sh
 bash tests/workflow_test.sh
 bash tests/threats_test.sh
+bash tests/docs_test.sh
 bash scripts/check_php_safety.sh
 php tests/unit/run.php
 ```
@@ -27,7 +28,8 @@ php tests/unit/run.php
 - Never change osTicket itself, and copy no code from it.
 - Database access only in `lib/db.php`, and only reading. Changes go through osTicket's own functions.
 - `dev-only/` never gets into a release.
-- A change of the interface needs `docs/api-contract.md` and `docs/openapi.yaml`, too.
+- A change of the interface needs `docs/api-contract.md`, `docs/openapi.yaml` and `docs/api.md`, too. A new setting needs
+  `docs/configuration.md`.
 - Decisions for all repositories are in the
   [core](https://github.com/JMartynov/support-agent-core/blob/main/docs/adr/README.md), threats in
   [docs/threats.md](docs/threats.md).

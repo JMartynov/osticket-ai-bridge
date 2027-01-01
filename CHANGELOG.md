@@ -5,6 +5,8 @@
 The first public version, tested on local stands with osTicket 1.16.6, 1.17.9, 1.18.1 and 1.18.5 and PHP 8.1 to 8.4.
 
 - `docs/errors.md` explains every message and what helps; the README names use cases and how to report an error.
+- Documentation for installing, trying, setting and understanding the plugin, with an example for each address. A test
+  compares it with the source.
 - Reading: tickets, threads, events, FAQ articles, canned responses and access rules per department.
 - Finding and counting the tickets that the bot account may see.
 - Writing: internal notes. Customer replies and field changes that a person approved are off after installation.

@@ -1,7 +1,10 @@
 # When the plugin does not work
 
+The list of error codes and warnings. By what you see, step by step: [troubleshooting.md](troubleshooting.md).
+
 For the administrator of osTicket. Installed with `setup.php`? Then start with `sudo php setup.php check`: it names most of these points and
-says what to do. Errors on the side of Claude: [guide of the core](https://github.com/JMartynov/support-agent-core/blob/main/docs/errors.md).
+says what to do. Errors on the side of Claude: [guide of the
+core](https://github.com/JMartynov/support-agent-core/blob/main/docs/errors.md).
 
 ## The quick test
 
@@ -39,7 +42,7 @@ repeat the call blindly.
 | `error_code` | Why | What helps |
 | --- | --- | --- |
 | `STALE_CONTEXT` | Somebody changed the ticket after it was read | Read again, then decide again |
-| `BUSY` | Another call works on this ticket | Wait a moment |
+| `BUSY` | Another call works on this ticket, or two text searches are running already | Wait the seconds in the header `Retry-After` |
 | `REPLY_NOT_POSSIBLE`, `ACTION_NOT_POSSIBLE` | osTicket or a setting does not allow it here | `reasons` names it. [All reasons](api-contract.md) |
 | `TEXT_NOT_STORABLE` | osTicket would silently change a character | Leave out the characters in `reasons` |
 | `INTERNAL_ERROR` | A fault in PHP or the database | PHP error log |
@@ -69,6 +72,7 @@ itself must be active too.
 
 ## Reporting an error
 
-Open an [issue](https://github.com/JMartynov/osticket-ai-bridge/issues/new/choose) with the `error_code`, the versions of osTicket and PHP, and what you
+Open an [issue](https://github.com/JMartynov/osticket-ai-bridge/issues/new/choose) with the `error_code`, the versions of osTicket and PHP,
+and what you
 did. Never send a key, the address of your server, a name of a customer or the text of a real ticket. A security problem goes the way in
 [SECURITY.md](../SECURITY.md).

@@ -6,5 +6,6 @@ commands = [
   "bash tests/release_test.sh",
   "bash tests/workflow_test.sh",
   "bash tests/threats_test.sh",
+  "bash tests/docs_test.sh",
   "bash tests/unit_test.sh",
 ]
