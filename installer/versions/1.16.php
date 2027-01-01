@@ -31,6 +31,16 @@ return new class extends OsTicketVersion {
         return (bool) $plugin->isActive();
     }
 
+    public function mailServers(): int
+    {
+        return (int) Email::objects()->filter(array('smtp_active' => 1))->count();
+    }
+
+    public function mailSwitch(): string
+    {
+        return 'Sending Email via SMTP > Status: Disable';
+    }
+
     public function config(Plugin $plugin): PluginConfig
     {
         return $plugin->getConfig();

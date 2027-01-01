@@ -363,6 +363,45 @@ final class Helpdesk
         }
     }
 
+    /** Claude works without articles too, but then nobody knows why it finds nothing. */
+    public function examineArticles(Findings $findings): void
+    {
+        $all = (int) FAQ::objects()->count();
+        $public = (int) FAQ::objects()->filter(array('ispublished__gt' => 0, 'category__ispublic__gt' => 0))->count();
+        if ($all === 0) {
+            $findings->warning('The FAQ of osTicket is empty, so Claude finds no article',
+                'Add articles in the Agent Panel > Knowledgebase > FAQs. The setup works without them too.');
+        } elseif ($public === 0) {
+            $findings->warning("No FAQ article is public ($all internal). Claude finds them, but takes no text for"
+                . ' customers from them', 'Make the article and its category public in the Agent Panel > Knowledgebase,'
+                . ' if customers may read it.');
+        } else {
+            $findings->ok("FAQ articles: $public public, " . ($all - $public) . ' internal');
+        }
+    }
+
+    /** A copy of a real osTicket keeps its mail settings, and whoever tries something there writes to real customers. */
+    public function examineMail(Findings $findings): void
+    {
+        if ($this->rules === null) {
+            return; // not supported, and nobody knows where this series keeps its mail servers
+        }
+        $servers = $this->rules->mailServers();
+        $servers > 0 && $findings->warning("This osTicket can send e-mail over $servers mail server(s) (SMTP)",
+            "In a test copy, switch each one off: Admin Panel > Emails > Emails > the address > {$this->rules->mailSwitch()}.");
+        // Without a mail server, or if it fails, osTicket uses PHP's own mail function.
+        $program = trim(explode(' ', trim((string) ini_get('sendmail_path')))[0], '"\'');
+        $canSend = function_exists('mail') && $program !== '' && !in_array(basename($program), array('true', 'false'), true)
+            && (!str_starts_with($program, '/') || is_executable($program));
+        $canSend && $findings->warning("This osTicket can send e-mail with the program $program of this server",
+            'In a test copy, set sendmail_path = /bin/true in the php.ini of the web server and in '
+            . (php_ini_loaded_file() ?: 'the php.ini of this command')
+            . ', then restart PHP-FPM (with Nginx) or Apache. Files in conf.d and those of a PHP-FPM pool win over php.ini.');
+        // The web server can have other settings, so this does not say that nothing can be sent.
+        $servers > 0 || $canSend || $findings->ok('No way to send e-mail was found with the PHP settings of this command.'
+            . ' The website can have others: test it once with your own address');
+    }
+
     /** What people switch off or delete by mistake after the installation. */
     public function examineInstalled(Findings $findings, array $made): void
     {
@@ -641,6 +680,8 @@ final class Setup
         $findings = new Findings();
         $this->place->examine($findings);
         $this->helpdesk->examine($findings, !$this->place->isOurs());
+        $this->helpdesk->examineArticles($findings);
+        $this->helpdesk->examineMail($findings);
         if (str_starts_with(strtolower($this->helpdesk->address()), 'https://')) {
             $findings->ok('osTicket uses HTTPS');
         } elseif ($this->options->has('plain-http')) {
@@ -878,7 +919,7 @@ try {
     Helpdesk::start($place->root);
     // osTicket expects to be loaded outside of any function: it declares its globals there.
     require $place->root . '/main.inc.php';
-    foreach (array('ticket', 'staff', 'role', 'dept', 'plugin', 'forms', 'dynamic_forms') as $class) {
+    foreach (array('ticket', 'staff', 'role', 'dept', 'plugin', 'forms', 'dynamic_forms', 'email', 'faq') as $class) {
         require_once INCLUDE_DIR . "class.$class.php";
     }
     define('SETUP_LOADED', true);

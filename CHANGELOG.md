@@ -12,6 +12,8 @@ The first public version, tested on local stands with osTicket 1.16.6, 1.17.9, 1
   message whose file is missing is marked as cut.
 - Contract 1.3: articles, canned responses, subjects and form fields say when their end is missing. osTicket itself loses
   the end of such a text above 65,535 bytes without an error.
+- `/health` counts the public and the internal FAQ articles.
+- `installer/setup.php check` warns if the FAQ is empty or has no public article, and if this osTicket can send e-mail.
 - `installer/setup.php` installs the plugin with one command, checks everything before the first change, and removes it again.
 - Releases: the syntax check and the unit tests run before the archive is built, and a job of its own, without the
   repository's scripts, makes the draft.

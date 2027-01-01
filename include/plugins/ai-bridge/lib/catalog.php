@@ -35,6 +35,14 @@ final class Catalog
         ));
     }
 
+    /** @return array{public: int, internal: int} "internal" has the same meaning as in "knowledge" */
+    public static function countArticles(): array
+    {
+        $from = 'SELECT COUNT(*) FROM ' . FAQ_TABLE . ' f JOIN ' . FAQ_CATEGORY_TABLE . ' c ON c.category_id = f.category_id';
+        $public = Db::number("$from WHERE f.ispublished <> 0 AND c.ispublic <> 0");
+        return array('public' => $public, 'internal' => Db::number($from) - $public);
+    }
+
     public static function templates(Bot $bot, int $after, int $limit): array
     {
         $depts = array_map('intval', $bot->staff->getDepts());
